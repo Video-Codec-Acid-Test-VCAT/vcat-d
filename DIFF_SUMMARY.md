@@ -5,6 +5,28 @@ description of what shipped so the history is not lost when the working tree mov
 
 ---
 
+## 2026-12-05 — 0.3.6 (3006): rebuilt AV1 and VVC plugins
+
+- **Version 0.3.6 / 3006.** `header_version` is the version code, so logs from this build carry
+  3006 and can be told apart from runs made with the previous plugins.
+- **`decoder-plugins/` updated** with rebuilt dav1d 0.1.1, rav1d 0.1.1, vvdec 0.1.1 and vvdec-30
+  0.0.2. Each now uses the drain-all decoder dav2d already had: it emits only real pictures and
+  drains at end of stream. Under ExoPlayer's `SimpleDecoder` they mis-accounted a fixed number of
+  frames per 120 s clip, which the 2026-12-04 logcat capture on SM-S938U1 confirmed:
+  - **dav1d / rav1d at 2 threads:** 2 empty buffers counted as dropped at each clip start, and the
+    last 2 decoded pictures never shown (`CLOSE stats decoded=3600 pics_out=3598`).
+  - **vvdec:** the last 14 decoded pictures never shown (`decoded=3602 displayed=3586`); not
+    counted as drops.
+
+  Decode work is unchanged; only what reaches the screen and the counters changes. dav2d and
+  st-arm are unchanged. See each plugin repo's DIFF_SUMMARY for details.
+- **Earlier results:** the AV1 drop counts in the existing benchmark logs were corrected after the
+  fact (2 per clip removed, originals kept); VVC logs needed no correction. Host code is unchanged.
+- **Not yet run on device.** Expected per clip: 3,600 rendered, 0 dropped, with CPU and power
+  matching 0.3.5.
+
+---
+
 ## 2026-11-18 — Logs: tap opens details; run conditions in the details
 
 - **A tap on a log opens its details directly.** The Details / Delete popup is gone, with its
