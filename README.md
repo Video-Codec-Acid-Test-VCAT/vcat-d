@@ -12,7 +12,7 @@ It is designed to evaluate real-world decode performance and platform stability 
 
 ## Key Capabilities
 
-- **Built on the ExoPlayer framework**  
+- **Built on AndroidX Media3 (ExoPlayer)**  
   – stable, modern media pipeline with full Android platform support
 
 - **Supports all system video decoders**  

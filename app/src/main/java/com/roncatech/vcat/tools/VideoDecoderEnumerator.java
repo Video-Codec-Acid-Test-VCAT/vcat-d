@@ -37,7 +37,7 @@ import android.media.MediaCodec;
 
 import androidx.annotation.NonNull;
 
-import com.google.android.exoplayer2.mediacodec.MediaCodecUtil;
+import androidx.media3.exoplayer.mediacodec.MediaCodecUtil;
 import com.roncatech.vcat.decoder_plugin.VcatDecoderManager;
 import com.roncatech.vcat.decoder_plugin_api.VcatDecoder;
 import com.roncatech.vcat.video.StrictRenderersFactoryV2;
@@ -113,7 +113,7 @@ public class VideoDecoderEnumerator {
 
     public static DecoderSet getDecodersForMimeType(MimeType mimeType){
 
-        List<com.google.android.exoplayer2.mediacodec.MediaCodecInfo> codecInfos;
+        List<androidx.media3.exoplayer.mediacodec.MediaCodecInfo> codecInfos;
         try {
             codecInfos = MediaCodecUtil.getDecoderInfos(mimeType.toString(), false, false);
         } catch (MediaCodecUtil.DecoderQueryException e) {
@@ -126,7 +126,7 @@ public class VideoDecoderEnumerator {
             decoders.add(cur.getId());
         }
 
-        for (com.google.android.exoplayer2.mediacodec.MediaCodecInfo codecInfo : codecInfos) {
+        for (androidx.media3.exoplayer.mediacodec.MediaCodecInfo codecInfo : codecInfos) {
             decoders.add(codecInfo.name);
         }
 

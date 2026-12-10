@@ -52,19 +52,17 @@ import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import com.google.android.exoplayer2.C;
-import com.google.android.exoplayer2.ExoPlayer;
-import com.google.android.exoplayer2.PlaybackException;
-import com.google.android.exoplayer2.RenderersFactory;
-import com.google.android.exoplayer2.decoder.DecoderCounters;
-import com.google.android.exoplayer2.decoder.DecoderReuseEvaluation;
-import com.google.android.exoplayer2.extractor.Extractor;
-import com.google.android.exoplayer2.mediacodec.MediaCodecRenderer;
-import com.google.android.exoplayer2.source.DefaultMediaSourceFactory;
-import com.google.android.exoplayer2.source.TrackGroupArray;
-import com.google.android.exoplayer2.trackselection.TrackSelection;
-import com.google.android.exoplayer2.trackselection.TrackSelectionArray;
-import com.google.android.exoplayer2.ui.PlayerControlView;
+import androidx.media3.common.C;
+import androidx.media3.exoplayer.ExoPlayer;
+import androidx.media3.common.PlaybackException;
+import androidx.media3.exoplayer.RenderersFactory;
+import androidx.media3.exoplayer.DecoderCounters;
+import androidx.media3.exoplayer.DecoderReuseEvaluation;
+import androidx.media3.extractor.Extractor;
+import androidx.media3.exoplayer.mediacodec.MediaCodecRenderer;
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory;
+import androidx.media3.exoplayer.trackselection.TrackSelection;
+import androidx.media3.exoplayer.trackselection.TrackSelectionArray;
 
 
 import androidx.annotation.NonNull;
@@ -72,14 +70,13 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 
-import com.google.android.exoplayer2.Format;
-import com.google.android.exoplayer2.MediaItem;
-import com.google.android.exoplayer2.Player;
-import com.google.android.exoplayer2.SimpleExoPlayer;
-import com.google.android.exoplayer2.analytics.AnalyticsListener;
-import com.google.android.exoplayer2.ui.PlayerView;
+import androidx.media3.common.Format;
+import androidx.media3.common.MediaItem;
+import androidx.media3.common.Player;
+import androidx.media3.exoplayer.analytics.AnalyticsListener;
+import androidx.media3.ui.PlayerView;
 
-import com.google.android.exoplayer2.video.VideoSize;
+import androidx.media3.common.VideoSize;
 import com.roncatech.vcat.models.TestStatus;
 import com.roncatech.vcat.models.RunConfig;
 import com.roncatech.vcat.models.ResumeInfo;
@@ -98,7 +95,7 @@ import com.roncatech.vcat.tools.VideoDecoderEnumerator;
 import com.roncatech.vcat.tools.XspfParser;
 import com.roncatech.vcat.R;
 import com.roncatech.vcat.parsers.ivf.VcatIvfExtractor;
-import com.roncatech.vcat.parsers.mp4.VcatMp4Extractor;
+import com.roncatech.vcat.parsers.mp4.VideoOnlyMp4Extractor;
 
 import java.util.List;
 import java.util.Locale;
@@ -905,7 +902,7 @@ public class FullScreenPlayerActivity extends AppCompatActivity implements Playe
         finish();
     }
 
-    private com.google.android.exoplayer2.DefaultRenderersFactory getRendersFactory() {
+    private androidx.media3.exoplayer.DefaultRenderersFactory getRendersFactory() {
         // forcedJoinMs = 500 (tweak as you like)
         return new StrictRenderersFactoryV2(this, this.viewModel);
     }
@@ -1003,7 +1000,7 @@ public class FullScreenPlayerActivity extends AppCompatActivity implements Playe
             }
 
             @Override
-            public void onMediaItemTransition(@Nullable com.google.android.exoplayer2.MediaItem mediaItem, int reason) {
+            public void onMediaItemTransition(@Nullable androidx.media3.common.MediaItem mediaItem, int reason) {
                 orientationCommittedForClip = false;
                 if (mode != RunConfig.VideoOrientation.MATCH_VIDEO) {
                     maybeApplyOrientationForClip(mode, /*vs=*/null);
@@ -1127,9 +1124,9 @@ public class FullScreenPlayerActivity extends AppCompatActivity implements Playe
         playerView.setControllerAutoShow(false);
 
         // Keep the overlay in lockstep with the controller visibility
-        playerView.setControllerVisibilityListener(new PlayerControlView.VisibilityListener() {
+        playerView.setControllerVisibilityListener(new PlayerView.ControllerVisibilityListener() {
             @Override
-            public void onVisibilityChange(int visibility) {
+            public void onVisibilityChanged(int visibility) {
                 buttonRow.setVisibility(visibility == View.VISIBLE ? View.VISIBLE : View.GONE);
             }
         });
@@ -1190,12 +1187,12 @@ public class FullScreenPlayerActivity extends AppCompatActivity implements Playe
 
     private static String rendererTypeName(int t) {
         switch (t) {
-            case com.google.android.exoplayer2.C.TRACK_TYPE_VIDEO: return "VIDEO";
-            case com.google.android.exoplayer2.C.TRACK_TYPE_AUDIO: return "AUDIO";
-            case com.google.android.exoplayer2.C.TRACK_TYPE_TEXT: return "TEXT";
-            case com.google.android.exoplayer2.C.TRACK_TYPE_METADATA: return "METADATA";
-            case com.google.android.exoplayer2.C.TRACK_TYPE_CAMERA_MOTION: return "CAMERA_MOTION";
-            case com.google.android.exoplayer2.C.TRACK_TYPE_NONE: return "NONE";
+            case androidx.media3.common.C.TRACK_TYPE_VIDEO: return "VIDEO";
+            case androidx.media3.common.C.TRACK_TYPE_AUDIO: return "AUDIO";
+            case androidx.media3.common.C.TRACK_TYPE_TEXT: return "TEXT";
+            case androidx.media3.common.C.TRACK_TYPE_METADATA: return "METADATA";
+            case androidx.media3.common.C.TRACK_TYPE_CAMERA_MOTION: return "CAMERA_MOTION";
+            case androidx.media3.common.C.TRACK_TYPE_NONE: return "NONE";
             default: return "UNKNOWN(" + t + ")";
         }
     }
@@ -1260,7 +1257,7 @@ public class FullScreenPlayerActivity extends AppCompatActivity implements Playe
                         .setMediaSourceFactory(
                                 new DefaultMediaSourceFactory(
                                         this,
-                                        () -> new Extractor[] { new VcatIvfExtractor(), new VcatMp4Extractor(/* flags= */ 0) } // IVF (DKIF) first, then MP4
+                                        () -> new Extractor[] { new VcatIvfExtractor(), new VideoOnlyMp4Extractor() } // IVF (DKIF) first, then MP4 (Media3's, audio discarded)
                                 )
                         )
                         .setVideoChangeFrameRateStrategy(C.VIDEO_CHANGE_FRAME_RATE_STRATEGY_OFF)
@@ -1346,7 +1343,7 @@ public class FullScreenPlayerActivity extends AppCompatActivity implements Playe
         for (int i = 0; i < exoPlayer.getRendererCount(); i++) {
             int type = exoPlayer.getRendererType(i);
             Log.d(TAG, "renderer[" + i + "] type=" + rendererTypeName(type));
-            if (type == com.google.android.exoplayer2.C.TRACK_TYPE_VIDEO) videoRenderers++;
+            if (type == androidx.media3.common.C.TRACK_TYPE_VIDEO) videoRenderers++;
         }
         Log.d(TAG, "videoRendererCount=" + videoRenderers);
 
@@ -1461,10 +1458,8 @@ public class FullScreenPlayerActivity extends AppCompatActivity implements Playe
     }
 
     /**
-     * Plugin-SPI version reported by the decoder plugin registered for {@code mime}, so the
-     * overlay can show whether the active decoder is on the new {@code VcatDecoder} SPI
-     * ("0.1.0") or the legacy {@code VcatDecoderPlugin} SPI ("0.1"). Hardware-only codecs
-     * (no registered plugin) show "n/a".
+     * Plugin API version the active decoder plugin for {@code mime} was built against, from its
+     * manifest (e.g. "2.0.0"). Hardware-only codecs (no registered plugin) show "n/a".
      */
     private String pluginApiForMime(String mime) {
         com.roncatech.vcat.decoder_plugin.VcatDecoderManager mgr =
@@ -1483,7 +1478,9 @@ public class FullScreenPlayerActivity extends AppCompatActivity implements Playe
                     mgr.getDecodersForMimeType(mime);
             if (!ds.isEmpty()) d = ds.get(0);
         }
-        return d == null ? "n/a (hardware)" : d.getPluginApiVersion();
+        if (d == null) return "n/a (hardware)";
+        String api = DecoderPluginLoader.pluginApiFor(d.getId());
+        return api == null ? "unknown" : api;
     }
 
     private void logTelemetry(boolean endOfFile) {
@@ -1704,14 +1701,14 @@ public class FullScreenPlayerActivity extends AppCompatActivity implements Playe
         // MediaCodec, and the track belongs to whichever handles it -- dav1d sits third behind
         // dav2d and vvdec. The first renderer's selection was empty, so a bitrate the extractor
         // had computed (as the IVF extractor does) was never read.
-        com.google.android.exoplayer2.Format f = exoPlayer.getVideoFormat();
-        int bitrate = (f != null) ? f.bitrate : com.google.android.exoplayer2.Format.NO_VALUE;
+        androidx.media3.common.Format f = exoPlayer.getVideoFormat();
+        int bitrate = (f != null) ? f.bitrate : androidx.media3.common.Format.NO_VALUE;
 
         // Fall back to measuring it. Containers rarely carry an average-bitrate field -- VVC in
         // MP4 reports NO_VALUE here just as AV2 in IVF did -- and the overlay and the telemetry
         // column both read -1 as a result. File size over media duration is the same figure the
         // bitrate field would hold, and is exact for a single-track file.
-        if (bitrate == com.google.android.exoplayer2.Format.NO_VALUE) {
+        if (bitrate == androidx.media3.common.Format.NO_VALUE) {
             bitrate = measuredBitrate();
         }
 
@@ -1729,21 +1726,21 @@ public class FullScreenPlayerActivity extends AppCompatActivity implements Playe
                 || this.testClips == null
                 || this.curFileIndex < 0
                 || this.curFileIndex >= this.testClips.size()) {
-            return com.google.android.exoplayer2.Format.NO_VALUE;
+            return androidx.media3.common.Format.NO_VALUE;
         }
         Uri uri = this.testClips.get(this.curFileIndex);
-        if (uri == null) return com.google.android.exoplayer2.Format.NO_VALUE;
+        if (uri == null) return androidx.media3.common.Format.NO_VALUE;
         long durMs = this.exoPlayer.getDuration();
-        if (durMs == com.google.android.exoplayer2.C.TIME_UNSET || durMs <= 0) {
-            return com.google.android.exoplayer2.Format.NO_VALUE;
+        if (durMs == androidx.media3.common.C.TIME_UNSET || durMs <= 0) {
+            return androidx.media3.common.Format.NO_VALUE;
         }
         androidx.documentfile.provider.DocumentFile f =
                 androidx.documentfile.provider.DocumentFile.fromSingleUri(this, uri);
         long bytes = (f != null) ? f.length() : 0L;
-        if (bytes <= 0) return com.google.android.exoplayer2.Format.NO_VALUE;
+        if (bytes <= 0) return androidx.media3.common.Format.NO_VALUE;
         double bps = bytes * 8.0 * 1000.0 / durMs;
         return (bps > 0 && bps <= Integer.MAX_VALUE)
-                ? (int) Math.round(bps) : com.google.android.exoplayer2.Format.NO_VALUE;
+                ? (int) Math.round(bps) : androidx.media3.common.Format.NO_VALUE;
     }
 
     public TelemetryLogger.VideoInfo getTlVideoInfo(

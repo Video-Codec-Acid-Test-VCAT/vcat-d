@@ -24,7 +24,15 @@
 
     android {
         namespace 'com.roncatech.vcat'
-        compileSdk 35
+        // 36 because Media3 1.11 requires it of anything depending on it. Compile-time only:
+        // targetSdk below stays 35, so runtime behaviour on devices is unchanged.
+        compileSdk 36
+
+        lint {
+            // The player, renderer, decoder and extractor surface vcat-d is built on is
+            // @UnstableApi in Media3, so the opt-in is module-wide.
+            disable 'UnsafeOptInUsageError'
+        }
 
         buildFeatures {
             buildConfig = true
@@ -34,8 +42,8 @@
             applicationId "com.roncatech.vcat"
             minSdk 30
             targetSdk 35
-            versionCode 3006
-            versionName "0.3.6"
+            versionCode 4000
+            versionName "0.4.0"
 
             testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
             buildConfigField "String", "VERSION_NAME", "\"${versionName}\""
@@ -141,17 +149,20 @@ tasks.named('preBuild').configure { dependsOn 'copyDecoderPluginsToAssets' }
         implementation 'com.google.code.gson:gson:2.10.1'
         implementation 'org.nanohttpd:nanohttpd:2.3.1'
         implementation 'com.opencsv:opencsv:5.6'
-        implementation 'com.google.android.exoplayer:exoplayer:2.19.1'
-        implementation "com.google.android.exoplayer:exoplayer-ui:2.19.1"
+        // AndroidX Media3 (was ExoPlayer 2.19.1). The decoder plugins resolve these classes through
+        // the host's class loader, so this version is the one every plugin runs against.
+        implementation 'androidx.media3:media3-exoplayer:1.11.1'
+        implementation 'androidx.media3:media3-ui:1.11.1'
+        implementation 'androidx.media3:media3-decoder:1.11.1'
+        implementation 'androidx.media3:media3-extractor:1.11.1'
+        implementation 'androidx.media3:media3-common:1.11.1'
         implementation 'com.google.android.material:material:1.9.0'
         implementation "androidx.appcompat:appcompat:1.6.1"
         testImplementation "org.robolectric:robolectric:4.11.1"
-        testImplementation "com.google.android.exoplayer:exoplayer-testutils:2.19.1"
+        testImplementation 'androidx.media3:media3-test-utils:1.11.1'
         // OkHttp dependency
         implementation 'com.squareup.okhttp3:okhttp:4.12.0'
         implementation "androidx.core:core-splashscreen:1.0.1"
-        implementation "org.checkerframework:checker-compat-qual:2.5.5" // provides @NullableType
-        implementation "com.google.guava:guava:32.1.3-android"           // AtomParsers uses ImmutableList/Ints
 
         implementation project(':decoder-plugin-api')
 

@@ -32,7 +32,7 @@
 
 package com.roncatech.vcat.decoder_plugin_api;
 
-import com.google.android.exoplayer2.extractor.ExtractorInput;
+import androidx.media3.extractor.ExtractorInput;
 
 import java.io.IOException;
 

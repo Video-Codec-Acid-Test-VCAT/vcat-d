@@ -38,12 +38,10 @@ import androidx.annotation.Nullable;
 
 import com.roncatech.vcat.decoder_plugin_api.ContainerParser;
 import com.roncatech.vcat.decoder_plugin_api.IvfParserExtension;
-import com.roncatech.vcat.decoder_plugin_api.Mp4ParserExtension;
 import com.roncatech.vcat.decoder_plugin_api.VcatDecoder;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -128,18 +126,6 @@ public final class VcatDecoderManager {
 
     public List<VcatDecoder> getAllDecoderse() {
         return Collections.unmodifiableList(new ArrayList<>(ordered));
-    }
-
-    public Map<Integer, Mp4ParserExtension> getNonStandardDecoders(){
-        Map<Integer, Mp4ParserExtension> nonStandardDecoders = new HashMap();
-
-        for(VcatDecoder curDecoder : ordered){
-            if(curDecoder instanceof Mp4ParserExtension){
-                Mp4ParserExtension nonStd = (Mp4ParserExtension) curDecoder;
-                nonStandardDecoders.put(nonStd.sampleEntry4ccCode(), nonStd);
-            }
-        }
-        return Collections.unmodifiableMap(nonStandardDecoders);
     }
 
     /** Find the registered IVF parser handling {@code fourCc}, or {@code null} if none. */

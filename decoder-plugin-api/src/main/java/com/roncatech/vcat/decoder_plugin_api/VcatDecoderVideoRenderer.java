@@ -35,11 +35,11 @@ package com.roncatech.vcat.decoder_plugin_api;
 import android.os.Handler;
 import android.util.Log;
 
-import com.google.android.exoplayer2.ExoPlaybackException;
-import com.google.android.exoplayer2.Format;
-import com.google.android.exoplayer2.FormatHolder;
-import com.google.android.exoplayer2.video.DecoderVideoRenderer;
-import com.google.android.exoplayer2.video.VideoRendererEventListener;
+import androidx.media3.exoplayer.ExoPlaybackException;
+import androidx.media3.common.Format;
+import androidx.media3.exoplayer.FormatHolder;
+import androidx.media3.exoplayer.video.DecoderVideoRenderer;
+import androidx.media3.exoplayer.video.VideoRendererEventListener;
 
 /**
  * The renderer every VCAT decoder plugin extends: one frame-drop policy for all decoders, owned

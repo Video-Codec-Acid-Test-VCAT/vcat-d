@@ -39,7 +39,7 @@ VCAT (Video Codec Acid Test) is an Android video decoder benchmarking applicatio
 ### Module Structure
 Single-module Android app (`app/`) with package organization:
 - **ui/** - Activities (MainActivity, FullScreenPlayerActivity) and Fragments for bottom navigation tabs
-- **video/** - ExoPlayer integration with custom StrictRenderersFactoryV2 for decoder selection
+- **video/** - Media3 (ExoPlayer) integration with custom StrictRenderersFactoryV2 for decoder selection
 - **models/** - ViewModels (SharedViewModel) and data classes (RunConfig, TestResult, DecoderConfig)
 - **telemetry/** - TelemetryLogger for CSV-based metrics (battery, CPU, memory, frame drops)
 - **http/** - NanoHTTPD server on port 53000 for remote control
@@ -53,21 +53,21 @@ Single-module Android app (`app/`) with package organization:
 
 ### External Dependencies
 - **libvcat** - Core media stack with native decoders (dav1d AV1, optional vvdec VVC)
-- **ExoPlayer 2.19.1** - Media playback framework
+- **AndroidX Media3 1.11.1** - Media playback framework (ExoPlayer 2.19.1 until vcat-d 0.4.0). MP4 is parsed by Media3's own extractor (`parsers/mp4/VideoOnlyMp4Extractor` only discards audio); IVF by vcat-d's `parsers/ivf`
 - **NanoHTTPD** - Embedded HTTP server
 - **Gson** - JSON serialization for SharedPreferences
 
 ### Data Flow
 ```
 User selects test vectors → RunConfig configured → FullScreenPlayerActivity launched
-    → ExoPlayer plays with selected decoders → TelemetryLogger collects metrics
+    → Media3 ExoPlayer plays with selected decoders → TelemetryLogger collects metrics
     → Results exported as CSV
 ```
 
 ## Configuration
 
 - **Min SDK**: 30 (Android 11)
-- **Target/Compile SDK**: 35 (Android 15)
+- **Target SDK**: 35 (Android 15); **Compile SDK**: 36 (required by Media3 1.11)
 - **Java**: 11
 - **Namespace**: `com.roncatech.vcat`
 

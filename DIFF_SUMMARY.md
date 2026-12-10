@@ -5,6 +5,53 @@ description of what shipped so the history is not lost when the working tree mov
 
 ---
 
+## 2026-12-09 — Media3: vcat-d 0.4.0 (4000), plugin API 2.0.0 (branch `media3`)
+
+**Theme:** ExoPlayer 2.19.1 is the last standalone ExoPlayer; vcat-d moves to AndroidX Media3 1.11.1
+(latest stable). Plan and API findings: `analysis/media3_migration_report.md`; contractor test plan
+with build steps: `analysis/media3_test_plan.md`.
+
+### Plugin API 2.0.0 (`decoder-plugin-api`, Maven Local only)
+
+- Media3 types throughout (`compileOnly` media3-exoplayer/decoder/extractor/common 1.11.1).
+- **New: `MultiOutputDecoder`**, the drain-all decoder every software plugin now extends: emits only
+  real pictures, as many per input as are ready, and drains at end of stream. It implements Media3's
+  required `setOutputStartTimeUs()`; pictures before the start time are released as skipped (Media3's
+  replacement for the removed decode-only flag, and correct for alt-ref, where one packet yields
+  several pictures). Stops after end of stream instead of filling the pool with EOS buffers.
+- **Removed:** the deprecated `VcatDecoderPlugin`; the MP4 hook (`Mp4ParserExtension`,
+  `NonStdDecoderStsdParser`), since Media3 parses VVC natively; the 1.0.x `int threads`
+  `createVideoRenderer` overload (the `RendererConfig` form is now the only one).
+- `VcatDecoder.API_VERSION = "2.0.0"`. Tests: 11 (4 new for `MultiOutputDecoder`: frames held back,
+  14 held at end of stream, two pictures per packet, pictures before the start time skipped).
+
+### Host
+
+- Dependencies: Media3 1.11.1 (exoplayer, ui, decoder, extractor, common), `media3-test-utils`.
+  **compileSdk 36** (Media3 1.11 requires it; targetSdk stays 35, so runtime behaviour is unchanged).
+  `UnsafeOptInUsageError` lint disabled module-wide: the surface vcat-d builds on is `@UnstableApi`.
+- **MP4 fork deleted** (`parsers/mp4`, 12 files, 8,157 lines). Media3 1.11 parses VVC in MP4
+  (`vvc1`/`vvi1` + `vvcC`, parameter sets with start codes in `initializationData`).
+  `VideoOnlyMp4Extractor` wraps Media3's `Mp4Extractor` and discards audio tracks, the fork's only
+  other change. Guava and checker-qual dropped (fork-only).
+- **Plugin API gate:** `DecoderPluginLoader` reads `pluginApi` from each plugin's manifest and refuses
+  a plugin whose major version differs from `VcatDecoder.API_VERSION` before loading any of its
+  classes (1.x manifests have no field). `LinkageError` is caught as a backstop so a mismatched plugin
+  cannot crash the app. The overlay's plugin API field reads the manifest value.
+- `PlayerView.ControllerVisibilityListener` replaces the deprecated `PlayerControlView` listener;
+  layout uses `androidx.media3.ui.PlayerView`.
+- **About:** a "Media SDK: AndroidX Media3 1.11.1" line under Build, read from
+  `MediaLibraryInfo.VERSION`.
+- Version **0.4.0 / 4000**; `header_version` in logs is 4000.
+
+### Verified, and not yet
+
+Builds; 50 host unit tests and 11 API tests pass. On CPH2629 (debug): all six plugins register under
+API 2.0.0; VVC (MP4, Media3 extractor) and AV2 played. **Not yet done:** frame accounting per clip and
+the 0.3.6 vs 0.4.0 A/B on the same phone (`analysis/media3_test_plan.md` §3-4).
+
+---
+
 ## 2026-12-05 — 0.3.6 (3006): rebuilt AV1 and VVC plugins
 
 - **Version 0.3.6 / 3006.** `header_version` is the version code, so logs from this build carry

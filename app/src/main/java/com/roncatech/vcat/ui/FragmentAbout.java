@@ -43,6 +43,8 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
+import androidx.media3.common.MediaLibraryInfo;
+
 import com.roncatech.vcat.BuildConfig;
 import com.roncatech.vcat.R;
 
@@ -67,6 +69,11 @@ public class FragmentAbout extends Fragment {
         TextView buildInfoText = view.findViewById(R.id.aboutBuildInfo);
         String buildInfo = String.format("Build: %s • %s", BuildConfig.VERSION_NAME, BuildConfig.BUILD_TIME);
         buildInfoText.setText(buildInfo);
+
+        // Media SDK: the player library version, read from the library itself so it can't drift
+        // from what is actually built in.
+        TextView mediaSdkText = view.findViewById(R.id.aboutMediaSdkInfo);
+        mediaSdkText.setText("Media SDK: AndroidX Media3 " + MediaLibraryInfo.VERSION);
 
     }
 }

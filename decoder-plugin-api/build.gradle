@@ -30,8 +30,10 @@ plugins {
     id 'maven-publish'
 }
 
+ext.media3Version = '1.11.1'
+
 group   = 'com.roncatech.vcat'
-version = '1.1.0'
+version = '2.0.0'
 
 android {
     namespace 'com.roncatech.vcat.decoder_plugin_api'
@@ -57,16 +59,28 @@ android {
     publishing {
         singleVariant('release') { withSourcesJar() }
     }
+    lint {
+        // Nearly all of the decoder/renderer/extractor surface is @UnstableApi in Media3. This
+        // module is built on exactly that surface, so the opt-in is module-wide.
+        disable 'UnsafeOptInUsageError'
+    }
 }
 
 dependencies {
-    // ExoPlayer types appear in the public API (Renderer, DecoderException, C, Format, MimeTypes).
-    // Declared compileOnly: the consuming app/library provides ExoPlayer at runtime.
-    compileOnly 'com.google.android.exoplayer:exoplayer-core:2.19.1'
+    // Media3 types appear in the public API (Renderer, DecoderException, C, Format, MimeTypes,
+    // DecoderVideoRenderer, Decoder). Declared compileOnly: the host app provides Media3 at
+    // runtime, and plugins resolve it through the host's class loader.
+    compileOnly "androidx.media3:media3-exoplayer:$media3Version"
+    compileOnly "androidx.media3:media3-decoder:$media3Version"
+    compileOnly "androidx.media3:media3-extractor:$media3Version"
+    compileOnly "androidx.media3:media3-common:$media3Version"
     compileOnly 'androidx.annotation:annotation:1.7.1'
 
     testImplementation 'junit:junit:4.13.2'
-    testImplementation 'com.google.android.exoplayer:exoplayer-core:2.19.1'
+    testImplementation "androidx.media3:media3-exoplayer:$media3Version"
+    testImplementation "androidx.media3:media3-decoder:$media3Version"
+    testImplementation "androidx.media3:media3-extractor:$media3Version"
+    testImplementation "androidx.media3:media3-common:$media3Version"
     testImplementation 'androidx.annotation:annotation:1.7.1'
 }
 

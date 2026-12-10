@@ -35,10 +35,13 @@ package com.roncatech.vcat.decoder_plugin_api;
 /**
  * Common supertype for container parsers, so a decoder can advertise which containers it can be
  * driven from ({@link VcatDecoder#getSupportedContainerParsers()}) and the host can route by
- * container MIME without {@code instanceof}. Implemented by {@link Mp4ParserExtension} (MP4) and
- * {@link IvfParserExtension} (IVF), each of which defaults {@link #getContainerMimeType()} — so
- * implementers add no MIME accessor methods. The codec MIME is the owning decoder's
- * {@link VcatDecoder#getMimeType()} and is not duplicated here.
+ * container MIME without {@code instanceof}. Implemented by {@link IvfParserExtension} (IVF), which
+ * defaults {@link #getContainerMimeType()} — so implementers add no MIME accessor methods. The
+ * codec MIME is the owning decoder's {@link VcatDecoder#getMimeType()} and is not duplicated here.
+ *
+ * <p>API 2.0.0 removed the MP4 extension ({@code Mp4ParserExtension}): Media3's own MP4 extractor
+ * parses every codec VCAT plays from MP4, VVC included ({@code vvc1}/{@code vvi1} with
+ * {@code vvcC}), so the host no longer forks it.
  */
 public interface ContainerParser {
 

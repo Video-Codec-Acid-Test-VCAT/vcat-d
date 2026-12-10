@@ -35,21 +35,33 @@ package com.roncatech.vcat.decoder_plugin_api;
 import android.content.Context;
 import android.os.Handler;
 
-import com.google.android.exoplayer2.Renderer;
-import com.google.android.exoplayer2.decoder.DecoderException;
-import com.google.android.exoplayer2.video.VideoRendererEventListener;
+import androidx.media3.exoplayer.Renderer;
+import androidx.media3.decoder.DecoderException;
+import androidx.media3.exoplayer.video.VideoRendererEventListener;
 
 import java.util.Collections;
 import java.util.List;
 
 /**
- * Android SPI for a single-codec decoder. Supersedes {@link VcatDecoderPlugin}.
+ * Android SPI for a single-codec decoder.
  *
  * <p>A decoder declares its codec once ({@link #getMimeType()}) and the container parsers it can
  * be driven from ({@link #getSupportedContainerParsers()}), decoupling the codec from the
- * delivery container (MP4, IVF, …).
+ * delivery container.
+ *
+ * <p>API 2.0.0 moved to AndroidX Media3 (from ExoPlayer 2.19.1). Every Media3 type in this API is
+ * provided by the host at run time, so a plugin must be built against the same major version of
+ * this API as the host; the host checks the {@code pluginApi} field of the plugin's
+ * {@code assets/plugin-manifest.json} against {@link #API_VERSION} before loading any of its
+ * classes.
  */
 public interface VcatDecoder {
+
+    /**
+     * Version of this API. A plugin records the version it was built against in its manifest's
+     * {@code pluginApi} field; the host refuses a plugin whose major version differs from its own.
+     */
+    String API_VERSION = "2.0.0";
 
     String getId();
     String getDisplayName();
@@ -59,39 +71,21 @@ public interface VcatDecoder {
     List<ContainerParser> getSupportedContainerParsers();
 
     /**
-     * Creates the decoder's renderer for a run. The host calls this one.
+     * Creates the decoder's renderer for a run.
      *
      * <p>{@code config} carries the run conditions: threads and the frame-drop thresholds. The
-     * renderer should extend {@link VcatDecoderVideoRenderer} and pass {@code config} to it, so
-     * the host's single drop policy applies; a plugin must not implement its own.
-     *
-     * <p>Plugins built against API 1.0.x implement only the older {@code int threads} form; this
-     * default calls it, so they keep working, with their own drop thresholds.
+     * renderer must extend {@link VcatDecoderVideoRenderer} and pass {@code config} to it, so the
+     * host's single drop policy applies; a plugin must not implement its own. Decoders that can
+     * hold pictures back (frame threading, reordering, alt-ref) should extend
+     * {@link MultiOutputDecoder}, which emits only real pictures and drains at end of stream.
      */
-    default Renderer createVideoRenderer(
+    Renderer createVideoRenderer(
             Context context,
             long allowedJoiningTimeMs,
             Handler eventHandler,
             VideoRendererEventListener eventListener,
             RendererConfig config
-    ) throws DecoderException {
-        return createVideoRenderer(context, allowedJoiningTimeMs, eventHandler, eventListener,
-                config.threads);
-    }
-
-    /**
-     * The API 1.0.x form, kept so plugins built against it still load. New plugins implement the
-     * {@link RendererConfig} form instead.
-     */
-    default Renderer createVideoRenderer(
-            Context context,
-            long allowedJoiningTimeMs,
-            Handler eventHandler,
-            VideoRendererEventListener eventListener,
-            int threads
-    ) throws DecoderException {
-        throw new DecoderException(getId() + " implements neither createVideoRenderer form");
-    }
+    ) throws DecoderException;
 
     default boolean supports(String mime) {
         return getMimeType().equals(mime);
@@ -99,14 +93,5 @@ public interface VcatDecoder {
 
     default List<String> getExtended(String key) {
         return Collections.emptyList();
-    }
-
-    /**
-     * Version of the plugin SPI this decoder targets. Decoders on the current {@code VcatDecoder}
-     * SPI report {@code "0.1.0"}; legacy decoders on {@link VcatDecoderPlugin} report {@code "0.0.1"}
-     * (see its override). Lets tooling/overlays distinguish new vs. legacy decoders at runtime.
-     */
-    default String getPluginApiVersion() {
-        return "0.1.0";
     }
 }

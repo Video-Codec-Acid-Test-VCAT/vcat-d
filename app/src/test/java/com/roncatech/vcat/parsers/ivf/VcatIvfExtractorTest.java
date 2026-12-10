@@ -32,25 +32,26 @@ import static org.junit.Assert.assertTrue;
 import android.content.Context;
 import android.os.Handler;
 
-import com.google.android.exoplayer2.C;
-import com.google.android.exoplayer2.Format;
-import com.google.android.exoplayer2.ParserException;
-import com.google.android.exoplayer2.Renderer;
-import com.google.android.exoplayer2.decoder.DecoderException;
-import com.google.android.exoplayer2.extractor.Extractor;
-import com.google.android.exoplayer2.extractor.ExtractorInput;
-import com.google.android.exoplayer2.extractor.ExtractorOutput;
-import com.google.android.exoplayer2.extractor.PositionHolder;
-import com.google.android.exoplayer2.extractor.SeekMap;
-import com.google.android.exoplayer2.extractor.TrackOutput;
-import com.google.android.exoplayer2.upstream.DataReader;
-import com.google.android.exoplayer2.util.MimeTypes;
-import com.google.android.exoplayer2.util.ParsableByteArray;
-import com.google.android.exoplayer2.util.Util;
-import com.google.android.exoplayer2.video.VideoRendererEventListener;
+import androidx.media3.common.C;
+import androidx.media3.common.Format;
+import androidx.media3.common.ParserException;
+import androidx.media3.exoplayer.Renderer;
+import androidx.media3.decoder.DecoderException;
+import androidx.media3.extractor.Extractor;
+import androidx.media3.extractor.ExtractorInput;
+import androidx.media3.extractor.ExtractorOutput;
+import androidx.media3.extractor.PositionHolder;
+import androidx.media3.extractor.SeekMap;
+import androidx.media3.extractor.TrackOutput;
+import androidx.media3.common.DataReader;
+import androidx.media3.common.MimeTypes;
+import androidx.media3.common.util.ParsableByteArray;
+import androidx.media3.common.util.Util;
+import androidx.media3.exoplayer.video.VideoRendererEventListener;
 import com.roncatech.vcat.decoder_plugin.VcatDecoderManager;
 import com.roncatech.vcat.decoder_plugin_api.ContainerParser;
 import com.roncatech.vcat.decoder_plugin_api.IvfParserExtension;
+import com.roncatech.vcat.decoder_plugin_api.RendererConfig;
 import com.roncatech.vcat.decoder_plugin_api.VcatDecoder;
 import com.roncatech.vcat.decoder_plugin_api.VideoConfiguration;
 
@@ -450,7 +451,7 @@ public class VcatIvfExtractorTest {
         @Override public String getMimeType() { return mime; }
         @Override public Renderer createVideoRenderer(
                 Context context, long allowedJoiningTimeMs, Handler eventHandler,
-                VideoRendererEventListener eventListener, int threads) throws DecoderException {
+                VideoRendererEventListener eventListener, RendererConfig config) throws DecoderException {
             return null;
         }
     }

@@ -49,7 +49,20 @@ public final class DecoderPluginLoader {
     private static final List<String> LOAD_LAST =
             java.util.Collections.singletonList("vcatd-vvdec-30-plugin.aar");
 
+    /** Plugin API version each loaded decoder declared in its manifest, by decoder id. */
+    private static final java.util.Map<String, String> PLUGIN_API_BY_ID =
+            new java.util.concurrent.ConcurrentHashMap<>();
+
     private DecoderPluginLoader() {}
+
+    /**
+     * The plugin API version a loaded decoder was built against (its manifest's {@code pluginApi}),
+     * or null if no plugin with that id was loaded.
+     */
+    @Nullable
+    public static String pluginApiFor(String decoderId) {
+        return PLUGIN_API_BY_ID.get(decoderId);
+    }
 
     public static void loadAll(Context context) {
         String[] files;
@@ -78,10 +91,18 @@ public final class DecoderPluginLoader {
     private static class PluginManifest {
         final String pluginClass;
         @Nullable final String loaderClass;
-        PluginManifest(String pluginClass, @Nullable String loaderClass) {
+        /** API version the plugin was built against; null for plugins predating API 2.0.0. */
+        @Nullable final String pluginApi;
+        PluginManifest(String pluginClass, @Nullable String loaderClass, @Nullable String pluginApi) {
             this.pluginClass = pluginClass;
             this.loaderClass = loaderClass;
+            this.pluginApi = pluginApi;
         }
+    }
+
+    private static String majorOf(String version) {
+        int dot = version.indexOf('.');
+        return dot < 0 ? version : version.substring(0, dot);
     }
 
     private static void loadPlugin(Context context, String fileName) {
@@ -94,6 +115,21 @@ public final class DecoderPluginLoader {
             PluginManifest manifest = readManifest(aarFile);
             if (manifest == null) {
                 Log.w(TAG, fileName + ": missing or invalid plugin-manifest.json, skipping");
+                return;
+            }
+
+            // Refuse a plugin built against a different major version of the plugin API before
+            // loading any of its classes. API 2.0.0 moved to Media3; a plugin built against 1.x
+            // references ExoPlayer 2 classes the host no longer has, and would fail with a
+            // LinkageError partway through loading. 1.x manifests have no pluginApi field.
+            String hostApi = VcatDecoder.API_VERSION;
+            if (manifest.pluginApi == null
+                    || !majorOf(manifest.pluginApi).equals(majorOf(hostApi))) {
+                Log.e(TAG, fileName + ": REFUSED -- built against plugin API "
+                        + (manifest.pluginApi == null ? "1.x (no pluginApi in manifest)"
+                                                      : manifest.pluginApi)
+                        + ", this app is " + hostApi + ". Rebuild the plugin against "
+                        + hostApi + ".");
                 return;
             }
 
@@ -167,8 +203,11 @@ public final class DecoderPluginLoader {
             Class<?> clazz = loader.loadClass(manifest.pluginClass);
             VcatDecoder plugin = (VcatDecoder) clazz.getDeclaredConstructor().newInstance();
             boolean registered = VcatDecoderManager.getInstance().registerDecoder(plugin);
+            if (registered) PLUGIN_API_BY_ID.put(plugin.getId(), manifest.pluginApi);
             Log.i(TAG, (registered ? "Registered" : "Already registered") + " decoder plugin: " + plugin.getId());
-        } catch (Exception e) {
+        } catch (Exception | LinkageError e) {
+            // LinkageError as a backstop: a plugin whose classes don't match the host's (e.g. built
+            // against another Media3 version) must not take the app down at startup.
             Log.e(TAG, "Failed to load decoder plugin: " + fileName, e);
         }
     }
@@ -196,7 +235,9 @@ public final class DecoderPluginLoader {
             String pluginClass = obj.get("pluginClass").getAsString();
             String loaderClass = obj.has("loaderClass")
                     ? obj.get("loaderClass").getAsString() : null;
-            return new PluginManifest(pluginClass, loaderClass);
+            String pluginApi = obj.has("pluginApi")
+                    ? obj.get("pluginApi").getAsString() : null;
+            return new PluginManifest(pluginClass, loaderClass, pluginApi);
         }
     }
 
