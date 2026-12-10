@@ -52,7 +52,7 @@ Single-module Android app (`app/`) with package organization:
 - **Command pattern**: HTTP server → CommandReceiver → PlayerCommandBus → UI components
 
 ### External Dependencies
-- **libvcat** - Core media stack with native decoders (dav1d AV1, optional vvdec VVC)
+- **Decoder plugins** - Software decoders (dav1d, rav1d, dav2d, vvdec) are external `.aar` plugins in `decoder-plugins/`, loaded at startup and built from their own repositories against `decoder-plugin-api`. (libvcatd, the earlier bundled native media library, was dropped in July 2026.)
 - **AndroidX Media3 1.11.1** - Media playback framework (ExoPlayer 2.19.1 until vcat-d 0.4.0). MP4 is parsed by Media3's own extractor (`parsers/mp4/VideoOnlyMp4Extractor` only discards audio); IVF by vcat-d's `parsers/ivf`
 - **NanoHTTPD** - Embedded HTTP server
 - **Gson** - JSON serialization for SharedPreferences

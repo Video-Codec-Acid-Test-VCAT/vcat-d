@@ -5,6 +5,20 @@ description of what shipped so the history is not lost when the working tree mov
 
 ---
 
+## 2026-12-10 — Drop the remaining libvcatd references
+
+vcat-d stopped using libvcatd in July 2026 (`f9a65bb`); two references were left.
+
+- **Terms (local fallback text, `TermsRepository.LOCAL_TERMS_HTML`):** the patent notice named
+  libvcatd ("vcat-d and libvcatd are distributed under GPL-3.0-or-later", "use … of vcat-d/libvcatd").
+  Now "vcat-d". Not "its decoder plugins": the plugin exception lets closed-source plugins ship with
+  vcat-d, so they are not all GPL. Not a material change, so `LOCAL_VERSION` stays 1 and nobody is
+  asked to re-accept. The live terms come from the Gist at `DEFAULT_URL`, which is edited separately.
+- **CLAUDE.md:** the "libvcat — core media stack" dependency line is replaced by the decoder plugin
+  model, with a note that libvcatd was dropped.
+
+---
+
 ## 2026-12-09 — Media3: vcat-d 0.4.0 (4000), plugin API 2.0.0 (branch `media3`)
 
 **Theme:** ExoPlayer 2.19.1 is the last standalone ExoPlayer; vcat-d moves to AndroidX Media3 1.11.1

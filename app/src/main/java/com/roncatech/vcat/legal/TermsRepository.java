@@ -229,12 +229,12 @@ public class TermsRepository {
             "\n" +
             "<h3>Patent Notice (No Patent Rights Granted)</h3>\n" +
             "<p>\n" +
-            "  vcat-d and libvcatd are distributed under GPL-3.0-or-later. Nothing in this app, the source code, or the license\n" +
+            "  vcat-d is distributed under GPL-3.0-or-later. Nothing in this app, the source code, or the license\n" +
             "  grants you any rights under third-party patents, including without limitation patents essential to implement or use\n" +
             "  media codecs and container formats (e.g., AVC/H.264, HEVC/H.265, VVC/H.266, MPEG-2, AAC, etc.).\n" +
             "</p>\n" +
             "<ul>\n" +
-            "  <li>You are solely responsible for determining whether your use, distribution, or deployment of vcat-d/libvcatd\n" +
+            "  <li>You are solely responsible for determining whether your use, distribution, or deployment of vcat-d\n" +
             "      requires patent licenses from any third party (including patent pools or individual patent holders) and for\n" +
             "      obtaining any such licenses.</li>\n" +
             "  <li>Contributions to this project may include a limited patent grant from contributors as specified by\n" +
